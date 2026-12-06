@@ -24,8 +24,7 @@
     <string name="manage_log_type_desc">Agrega y edita los tipos de sesión que registras</string>
     <string name="manage_category_title">Categorías</string>
     <string name="manage_category_desc">Agrega y edita las categorías que agrupan tipos de sesión</string>
-    <string name="efficiency_included">Incluye eficiencia</string>
-    <string name="efficiency_excluded">Excluye eficiencia</string>
+    <string name="label_efficiency_suffix">| Eficiencia</string>
     <string name="btn_edit">Editar</string>
     <string name="btn_add_type">+  Agregar tipo</string>
     <string name="hidden_log_type_section_title">TIPOS OCULTOS</string>
@@ -55,7 +54,7 @@
     <!-- Category list / form -->
     <string name="category_section_title">CATEGORÍAS</string>
     <string name="btn_add_category">+  Agregar categoría</string>
-    <string name="category_type_count">%d tipos de sesión</string>
+    <string name="category_type_count">(%d)</string>
     <string name="category_add_title">Agregar categoría</string>
     <string name="category_edit_title">Editar categoría</string>
     <string name="category_name_hint">p. ej. Estudio</string>
@@ -64,7 +63,6 @@
     <string name="dialog_delete_category_title">Eliminar categoría</string>
     <string name="dialog_delete_category_message">Se eliminará la categoría</string>
     <!-- History -->
-    <string name="history_title">Productividad de %1$s</string>
     <string name="history_month_empty">No hay registros este mes</string>
     <string name="cd_prev_month">Mes anterior</string>
     <string name="cd_next_month">Mes siguiente</string>
@@ -96,7 +94,7 @@
 
     <!-- Navigation -->
     <string name="nav_timer">Registro</string>
-    <string name="nav_history">Historial</string>
+    <string name="nav_history">Productividad</string>
     <string name="nav_manage">Gestión</string>
 
     <!-- Duration formats -->
