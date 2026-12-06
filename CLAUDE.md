@@ -33,11 +33,11 @@ Dependencies and versions are centralized in `gradle/libs.versions.toml` (versio
 **Navigation: AndroidX Navigation3** (not the older Compose Navigation). Destinations are `@Serializable data object`s implementing `NavKey` in `ui/navigation/AppNavigation.kt`. Navigation is a `rememberNavBackStack` driven by a custom bottom bar; tab switches `clear()` then `add()` the destination (single-level tabs, no deep back stack).
 
 **Data layer: Room (`data/local/`).**
-- `AppDatabase` (currently `version = 4`) exposes `LogTypeDao` and `LogSessionDao`. `LogRepository` is the single `@Singleton` access point — UI/ViewModels never touch DAOs directly.
-- Two entities: `LogTypeEntity` (an activity category: name, colorHex, icon, `includeEfficiency` flag) and `LogSessionEntity` (a tracked interval: `typeId`, `startedAt`, `endedAt`).
+- `AppDatabase` (currently `version = 5`) exposes `LogTypeDao`, `LogSessionDao`, and `LogCategoryDao`. `LogRepository` is the single `@Singleton` access point — UI/ViewModels never touch DAOs directly.
+- Three entities: `LogCategoryEntity` (a group of log types: id, name), `LogTypeEntity` (an activity type: name, colorHex, icon, `includeEfficiency` flag, `categoryId`), and `LogSessionEntity` (a tracked interval: `typeId`, `startedAt`, `endedAt`). Category id 1 is the default "기본" category and cannot be deleted.
 - `LocalDateTime` is persisted as **epoch seconds** via `Converters` (system default zone). SQL that does date math relies on this — see `getDailyAggregates()` using `date(s.startedAt, 'unixepoch', 'localtime')` and `endedAt - startedAt` for durations. Keep the stored unit in seconds.
 - History totals are computed in SQL via the `DailyAggregate` projection (GROUP BY day), not in Kotlin.
-- The DB uses `fallbackToDestructiveMigration()` and seeds two default log types on first open via a `RoomDatabase.Callback`. There is an open TODO to replace destructive migration before release; bumping schema currently wipes data.
+- Schema changes from v4 onward use real `Migration`s in `data/local/Migrations.kt` (v4 → v5 adds categories). When adding a NOT NULL column via `ALTER TABLE`, set a matching `@ColumnInfo(defaultValue = …)` on the entity so Room's schema validation passes. `fallbackToDestructiveMigration()` remains only for pre-v4 databases. A `RoomDatabase.Callback` seeds the default category and two default log types on open when the tables are empty.
 
 **String-keyed colors and icons.** `LogTypeEntity` stores `colorHex` (e.g. `"#4ADE80"`) and `icon` (e.g. `"play_arrow"`) as plain strings. Convert at the UI boundary with `String.toComposeColor()` (`ui/theme/ColorExt`) and `String.toMaterialIcon()` (`ui/util/IconMapper`). When adding a new selectable icon, add a `when` branch in `IconMapper`.
 
