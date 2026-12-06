@@ -1,9 +1,11 @@
 package me.algosketch.timelog.data
 
 import kotlinx.coroutines.flow.Flow
+import me.algosketch.timelog.data.local.dao.LogCategoryDao
 import me.algosketch.timelog.data.local.dao.LogSessionDao
 import me.algosketch.timelog.data.local.dao.LogTypeDao
 import me.algosketch.timelog.data.local.entity.DailyAggregate
+import me.algosketch.timelog.data.local.entity.LogCategoryEntity
 import me.algosketch.timelog.data.local.entity.LogSessionEntity
 import me.algosketch.timelog.data.local.entity.LogTypeEntity
 import me.algosketch.timelog.data.local.entity.SessionDetail
@@ -17,6 +19,7 @@ import javax.inject.Singleton
 class LogRepository @Inject constructor(
     private val logTypeDao: LogTypeDao,
     private val logSessionDao: LogSessionDao,
+    private val logCategoryDao: LogCategoryDao,
     private val activeSessionHolder: ActiveSessionHolder,
 ) {
     suspend fun getActiveLogTypes(): List<LogTypeEntity> = logTypeDao.getAllActive()
@@ -28,7 +31,13 @@ class LogRepository @Inject constructor(
 
     fun getHiddenLogTypesFlow(): Flow<List<LogTypeEntity>> = logTypeDao.getAllHiddenFlow()
 
-    suspend fun addLogType(name: String, colorHex: String, icon: String, includeEfficiency: Boolean) {
+    suspend fun addLogType(
+        name: String,
+        colorHex: String,
+        icon: String,
+        includeEfficiency: Boolean,
+        categoryId: Int,
+    ) {
         // 숨김 타입과 순서가 겹치지 않도록 전체 최댓값 다음 순서를 쓴다.
         val sortOrder = logTypeDao.getMaxSortOrder() + 1
         logTypeDao.insert(
@@ -40,6 +49,7 @@ class LogRepository @Inject constructor(
                 sortOrder = sortOrder,
                 isActive = true,
                 includeEfficiency = includeEfficiency,
+                categoryId = categoryId,
             )
         )
     }
@@ -56,6 +66,7 @@ class LogRepository @Inject constructor(
         colorHex: String,
         icon: String,
         includeEfficiency: Boolean,
+        categoryId: Int,
     ) {
         val existing = logTypeDao.getById(id) ?: return
         logTypeDao.update(
@@ -64,6 +75,7 @@ class LogRepository @Inject constructor(
                 colorHex = colorHex,
                 icon = icon,
                 includeEfficiency = includeEfficiency,
+                categoryId = categoryId,
             )
         )
     }
@@ -89,6 +101,19 @@ class LogRepository @Inject constructor(
     /** 숨김 처리된 타입을 다시 활성화한다. 순서는 숨기기 전 위치를 유지한다. */
     suspend fun restoreLogType(typeId: Int) {
         logTypeDao.hide(typeId, isActive = true)
+    }
+
+    fun getCategoriesFlow(): Flow<List<LogCategoryEntity>> = logCategoryDao.getAllFlow()
+
+    suspend fun getCategory(id: Int): LogCategoryEntity? = logCategoryDao.getById(id)
+
+    suspend fun addCategory(name: String) {
+        logCategoryDao.insert(LogCategoryEntity(id = 0, name = name))
+    }
+
+    suspend fun updateCategory(id: Int, name: String) {
+        val existing = logCategoryDao.getById(id) ?: return
+        logCategoryDao.update(existing.copy(name = name))
     }
 
     suspend fun saveSession(typeId: Int, startedAt: LocalDateTime, endedAt: LocalDateTime) {
