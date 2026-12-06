@@ -75,8 +75,12 @@ class RecordingNotifier @Inject constructor(
             .setShowWhen(true)
             .setUsesChronometer(true)
             .setOngoing(true)
-            .setSilent(true)
+            // setSilent(true)는 알림을 "무음 알림"으로 분류해 잠금 화면에서 숨겨지므로 쓰지 않는다.
+            // 소리·진동은 채널에서 끄고, 갱신할 때 다시 울리지 않게만 한다.
             .setOnlyAlertOnce(true)
+            // Android 16+ 실시간 업데이트(Live Updates): 잠금 화면·Now Bar·상태 표시줄 칩에 경과 시간을 띄운다.
+            // 잠금 화면 알림 목록을 숨기는 설정이어도 이 영역에는 표시된다. 낮은 버전에서는 무시된다.
+            .setRequestPromotedOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             // 잠금 화면에서도 타입 이름과 경과 시간을 가리지 않고 보여준다.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
