@@ -57,7 +57,7 @@ import me.algosketch.timelog.ui.feature.sessionedit.SessionEditScreen
 import me.algosketch.timelog.ui.feature.stopwatch.StopWatchScreen
 import me.algosketch.timelog.ui.theme.Background
 import me.algosketch.timelog.ui.theme.TextTertiary
-import me.algosketch.timelog.ui.theme.WorkGreen
+import me.algosketch.timelog.ui.theme.TextPrimary
 
 @Serializable data object TimerDestination : NavKey
 @Serializable data object HistoryDestination : NavKey
@@ -222,7 +222,8 @@ internal fun BottomNavBar(
     ) {
         tabs.forEachIndexed { index, (icon, label, onClick) ->
             val isActive = index == activeTab
-            val color = if (isActive) WorkGreen else TextTertiary
+            // 무채색: 선택된 탭은 흰색, 나머지는 회색
+            val color = if (isActive) TextPrimary else TextTertiary
 
             Box(
                 modifier = Modifier
@@ -238,7 +239,7 @@ internal fun BottomNavBar(
                             .width(32.dp)
                             .height(2.dp)
                             .clip(RoundedCornerShape(bottomStart = 2.dp, bottomEnd = 2.dp))
-                            .background(WorkGreen)
+                            .background(TextPrimary)
                     )
                 }
                 Column(
