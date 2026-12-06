@@ -85,14 +85,14 @@ private fun HistoryContent(
             .statusBarsPadding()
     ) {
         item {
-            TabTitle(text = stringResource(R.string.history_title, uiState.monthLabel))
+            // 탭 이름과 같은 문구를 제목으로 쓴다.
+            TabTitle(text = stringResource(R.string.nav_history))
         }
         item {
-            // 요약 카드 좌우의 화살표로 달을 옮긴다. 화살표 자리만큼 좌우 여백을 줄인다.
+            // 선택한 달을 가운데에 두고 양옆 화살표로 달을 옮긴다.
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MonthArrowButton(
@@ -101,11 +101,13 @@ private fun HistoryContent(
                     enabled = uiState.canGoPrevMonth,
                     onClick = onPrevMonthClick,
                 )
-                MonthSummaryCard(
-                    avgEfficiency = "${uiState.monthlyEfficiency}%",
-                    totalWork = totalWorkDisplay,
-                    recordedDays = stringResource(R.string.recorded_days_value, uiState.recordedDays),
-                    modifier = Modifier.weight(1f)
+                Text(
+                    text = uiState.monthLabel,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = TextPrimary,
+                    lineHeight = 24.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 )
                 MonthArrowButton(
                     icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -114,6 +116,14 @@ private fun HistoryContent(
                     onClick = onNextMonthClick,
                 )
             }
+        }
+        item {
+            MonthSummaryCard(
+                avgEfficiency = "${uiState.monthlyEfficiency}%",
+                totalWork = totalWorkDisplay,
+                recordedDays = stringResource(R.string.recorded_days_value, uiState.recordedDays),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp)
+            )
         }
         item {
             DailyRecordSection(

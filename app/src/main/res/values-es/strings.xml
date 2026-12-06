@@ -64,7 +64,6 @@
     <string name="dialog_delete_category_title">Eliminar categoría</string>
     <string name="dialog_delete_category_message">Se eliminará la categoría</string>
     <!-- History -->
-    <string name="history_title">Productividad de %1$s</string>
     <string name="history_month_empty">No hay registros este mes</string>
     <string name="cd_prev_month">Mes anterior</string>
     <string name="cd_next_month">Mes siguiente</string>
@@ -96,7 +95,7 @@
 
     <!-- Navigation -->
     <string name="nav_timer">Registro</string>
-    <string name="nav_history">Historial</string>
+    <string name="nav_history">Productividad</string>
     <string name="nav_manage">Gestión</string>
 
     <!-- Duration formats -->
