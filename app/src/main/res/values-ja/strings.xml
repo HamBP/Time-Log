@@ -15,10 +15,14 @@
     <string name="label_efficiency">効率</string>
     <string name="label_rest">休憩</string>
     <string name="session_log_title">セッション記録</string>
+    <string name="cd_expand">展開</string>
+    <string name="cd_collapse">折りたたむ</string>
 
-    <!-- Settings -->
-    <string name="settings_label">設定</string>
-    <string name="log_type_section_title">ログタイプ</string>
+    <!-- Manage / session types -->
+    <string name="manage_log_type_title">セッション管理</string>
+    <string name="manage_log_type_desc">記録するセッションタイプを追加・編集します</string>
+    <string name="manage_category_title">カテゴリ管理</string>
+    <string name="manage_category_desc">セッションタイプをまとめるカテゴリを追加・編集します</string>
     <string name="efficiency_included">効率を含む</string>
     <string name="efficiency_excluded">効率を除く</string>
     <string name="btn_edit">編集</string>
@@ -32,6 +36,7 @@
     <string name="field_name_hint">例：勉強中</string>
     <string name="field_color">色</string>
     <string name="field_icon">アイコン</string>
+    <string name="field_category">カテゴリ</string>
     <string name="efficiency_check_title">効率チェック</string>
     <string name="segment_include">含む</string>
     <string name="segment_exclude">除く</string>
@@ -46,6 +51,17 @@
     <string name="dialog_hide_type_title">タイプ非表示</string>
     <string name="dialog_hide_type_message">関連する記録があるため、タイプを削除できません。代わりに非表示にします。</string>
 
+    <!-- Category list / form -->
+    <string name="category_section_title">カテゴリ</string>
+    <string name="btn_add_category">+  新しいカテゴリ追加</string>
+    <string name="category_type_count">セッションタイプ %d件</string>
+    <string name="category_add_title">カテゴリ追加</string>
+    <string name="category_edit_title">カテゴリ編集</string>
+    <string name="category_name_hint">例: 勉強</string>
+    <string name="cd_reorder">並べ替え</string>
+    <string name="category_delete_disabled_hint">セッションタイプがあるカテゴリや最後のカテゴリは削除できません</string>
+    <string name="dialog_delete_category_title">カテゴリ削除</string>
+    <string name="dialog_delete_category_message">カテゴリを削除します</string>
     <!-- History -->
     <string name="history_title">%1$sの生産性</string>
     <string name="history_month_empty">この月の記録はありません</string>
@@ -78,7 +94,7 @@
     <!-- Navigation -->
     <string name="nav_timer">記録</string>
     <string name="nav_history">履歴</string>
-    <string name="nav_settings">設定</string>
+    <string name="nav_manage">管理</string>
 
     <!-- Duration formats -->
     <string name="duration_hours_only">%d時間</string>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,6 +69,7 @@ fun LogTypeFormScreen(
         onIconSelect = viewModel::onIconSelect,
         onColorSelect = viewModel::onColorSelect,
         onEfficiencyChange = viewModel::onEfficiencyChange,
+        onCategorySelect = viewModel::onCategorySelect,
         onSave = { viewModel.onSave(onBack) },
         onDeleteClick = viewModel::onDeleteClick,
         onDeleteDismiss = viewModel::onDeleteDismiss,
@@ -83,6 +86,7 @@ private fun LogTypeFormContent(
     onIconSelect: (Int) -> Unit,
     onColorSelect: (Int) -> Unit,
     onEfficiencyChange: (Boolean) -> Unit,
+    onCategorySelect: (Int) -> Unit,
     onSave: () -> Unit,
     onDeleteClick: () -> Unit,
     onDeleteDismiss: () -> Unit,
@@ -110,6 +114,14 @@ private fun LogTypeFormContent(
         ) {
             FormSection(label = stringResource(R.string.field_name)) {
                 NameField(name = uiState.name, onNameChange = onNameChange)
+            }
+
+            FormSection(label = stringResource(R.string.field_category)) {
+                CategoryChips(
+                    categories = uiState.categories,
+                    selectedCategoryId = uiState.selectedCategoryId,
+                    onCategorySelect = onCategorySelect,
+                )
             }
 
             FormSection(label = stringResource(R.string.field_icon)) {
@@ -405,12 +417,35 @@ private fun EfficiencySegment(
     }
 }
 
+/** 카테고리 수가 늘어나도 줄바꿈되도록 칩을 흐름 배치한다. */
+@Composable
+private fun CategoryChips(
+    categories: List<CategoryOption>,
+    selectedCategoryId: Int,
+    onCategorySelect: (Int) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        categories.forEach { category ->
+            SegmentButton(
+                label = category.name,
+                isSelected = category.id == selectedCategoryId,
+                onClick = { onCategorySelect(category.id) },
+                horizontalPadding = 14.dp,
+            )
+        }
+    }
+}
+
 @Composable
 private fun SegmentButton(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 0.dp,
 ) {
     Box(
         modifier = modifier
@@ -422,7 +457,8 @@ private fun SegmentButton(
                 color = if (isSelected) WorkGreen.copy(alpha = 0.35f) else cardBorderColor,
                 shape = RoundedCornerShape(8.dp)
             )
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -467,9 +503,12 @@ private fun SaveButton(
 @Composable
 private fun PreviewLogTypeFormAdd() {
     LogTypeFormContent(
-        uiState = LogTypeFormUiState(name = ""),
+        uiState = LogTypeFormUiState(
+            name = "",
+            categories = listOf(CategoryOption(1, "기본"), CategoryOption(2, "공부")),
+        ),
         onBack = {}, onNameChange = {}, onIconSelect = {},
-        onColorSelect = {}, onEfficiencyChange = {}, onSave = {},
+        onColorSelect = {}, onEfficiencyChange = {}, onCategorySelect = {}, onSave = {},
         onDeleteClick = {}, onDeleteDismiss = {}, onDeleteConfirm = {}, onRestore = {},
     )
 }
@@ -484,7 +523,7 @@ private fun PreviewLogTypeFormEditExcluded() {
             isEditMode = true,
         ),
         onBack = {}, onNameChange = {}, onIconSelect = {},
-        onColorSelect = {}, onEfficiencyChange = {}, onSave = {},
+        onColorSelect = {}, onEfficiencyChange = {}, onCategorySelect = {}, onSave = {},
         onDeleteClick = {}, onDeleteDismiss = {}, onDeleteConfirm = {}, onRestore = {},
     )
 }

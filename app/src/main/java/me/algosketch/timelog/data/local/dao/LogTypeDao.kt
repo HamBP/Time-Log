@@ -26,6 +26,10 @@ interface LogTypeDao {
     @Query("SELECT * FROM log_types WHERE isActive = 1 ORDER BY sortOrder ASC")
     fun getAllActiveFlow(): Flow<List<LogTypeEntity>>
 
+    /** 숨김 타입까지 포함해 카테고리에 속한 타입 수. 0일 때만 카테고리를 삭제할 수 있다. */
+    @Query("SELECT COUNT(*) FROM log_types WHERE categoryId = :categoryId")
+    suspend fun countByCategory(categoryId: Int): Int
+
     @Query("SELECT * FROM log_types WHERE id = :id")
     suspend fun getById(id: Int): LogTypeEntity?
 

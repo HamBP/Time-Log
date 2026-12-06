@@ -74,6 +74,13 @@ class StopWatchViewModel @Inject constructor(
                 updateRecordingNotification()
             }
         }
+        viewModelScope.launch {
+            repository.getCategoriesFlow().collect { categories ->
+                _uiState.update { state ->
+                    state.copy(categories = categories.map { CategoryUiItem(it.id, it.name) })
+                }
+            }
+        }
         // 프로세스가 종료되기 전에 기록 중이던 세션이 있으면 이어서 기록한다.
         restoreActiveSession()
         viewModelScope.launch {
@@ -206,6 +213,16 @@ class StopWatchViewModel @Inject constructor(
         if (current == typeId) return
         if (current != null) finishSession(current)
         startSession(typeId)
+    }
+
+    /** 카테고리 아코디언을 접거나 편다. 접힘 상태는 Activity 스코프 ViewModel에 있어 탭을 오가도 유지된다. */
+    fun onCategoryToggle(categoryId: Int) {
+        _uiState.update { state ->
+            val collapsed = state.collapsedCategoryIds
+            state.copy(
+                collapsedCategoryIds = if (categoryId in collapsed) collapsed - categoryId else collapsed + categoryId
+            )
+        }
     }
 
     fun onStopClick() {
@@ -363,6 +380,7 @@ class StopWatchViewModel @Inject constructor(
             accumulatedTime = formatElapsed(total),
             isActive = type.id == activeTypeId,
             includeEfficiency = type.includeEfficiency,
+            categoryId = type.categoryId,
         )
     }
 
