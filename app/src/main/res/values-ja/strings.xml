@@ -24,8 +24,7 @@
     <string name="manage_log_type_desc">記録するセッションタイプを追加・編集します</string>
     <string name="manage_category_title">カテゴリ管理</string>
     <string name="manage_category_desc">セッションタイプをまとめるカテゴリを追加・編集します</string>
-    <string name="efficiency_included">効率を含む</string>
-    <string name="efficiency_excluded">効率を除く</string>
+    <string name="label_efficiency_suffix">| 効率</string>
     <string name="btn_edit">編集</string>
     <string name="btn_add_type">+  新しいタイプ追加</string>
     <string name="hidden_log_type_section_title">非表示のログタイプ</string>
@@ -55,7 +54,7 @@
     <!-- Category list / form -->
     <string name="category_section_title">カテゴリ</string>
     <string name="btn_add_category">+  新しいカテゴリ追加</string>
-    <string name="category_type_count">セッションタイプ %d件</string>
+    <string name="category_type_count">(%d)</string>
     <string name="category_add_title">カテゴリ追加</string>
     <string name="category_edit_title">カテゴリ編集</string>
     <string name="category_name_hint">例: 勉強</string>

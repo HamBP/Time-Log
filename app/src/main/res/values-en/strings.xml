@@ -24,8 +24,7 @@
     <string name="manage_log_type_desc">Add and edit the session types you record</string>
     <string name="manage_category_title">Categories</string>
     <string name="manage_category_desc">Add and edit categories that group session types</string>
-    <string name="efficiency_included">Includes efficiency</string>
-    <string name="efficiency_excluded">Excludes efficiency</string>
+    <string name="label_efficiency_suffix">| Efficiency</string>
     <string name="btn_edit">Edit</string>
     <string name="btn_add_type">+  Add new type</string>
     <string name="hidden_log_type_section_title">HIDDEN LOG TYPES</string>
@@ -55,7 +54,7 @@
     <!-- Category list / form -->
     <string name="category_section_title">CATEGORIES</string>
     <string name="btn_add_category">+  Add new category</string>
-    <string name="category_type_count">%d session types</string>
+    <string name="category_type_count">(%d)</string>
     <string name="category_add_title">Add Category</string>
     <string name="category_edit_title">Edit Category</string>
     <string name="category_name_hint">e.g. Study</string>

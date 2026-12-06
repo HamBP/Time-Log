@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -204,6 +205,7 @@ private fun ReorderableCategoryList(
     }
 }
 
+/** 카드 전체를 눌러 수정 화면으로 이동한다. 이름 옆 괄호에 속한 세션 타입 수를 표시한다. */
 @Composable
 private fun CategoryCard(
     category: CategoryItem,
@@ -217,7 +219,8 @@ private fun CategoryCard(
             .clip(RoundedCornerShape(12.dp))
             .background(Surface)
             .border(1.dp, cardBorderColor, RoundedCornerShape(12.dp))
-            .padding(17.dp),
+            .clickable(onClick = onEditClick)
+            .padding(horizontal = 17.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -233,7 +236,10 @@ private fun CategoryCard(
                 tint = TextTertiary
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = category.name,
                 fontSize = 15.sp,
@@ -241,30 +247,20 @@ private fun CategoryCard(
                 color = TextPrimary,
                 lineHeight = 22.5.sp
             )
-            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = stringResource(R.string.category_type_count, category.typeCount),
                 fontSize = 12.sp,
                 color = TextTertiary,
-                lineHeight = 18.sp
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(start = 4.dp)
             )
         }
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.03f))
-                .border(1.dp, cardBorderColor, RoundedCornerShape(6.dp))
-                .clickable(onClick = onEditClick)
-                .padding(horizontal = 13.dp, vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.btn_edit),
-                fontSize = 12.sp,
-                color = TextSecondary,
-                lineHeight = 18.sp
-            )
-        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = stringResource(R.string.btn_edit),
+            modifier = Modifier.size(20.dp),
+            tint = TextTertiary
+        )
     }
 }
 

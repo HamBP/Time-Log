@@ -24,8 +24,7 @@
     <string name="manage_log_type_desc">Agrega y edita los tipos de sesión que registras</string>
     <string name="manage_category_title">Categorías</string>
     <string name="manage_category_desc">Agrega y edita las categorías que agrupan tipos de sesión</string>
-    <string name="efficiency_included">Incluye eficiencia</string>
-    <string name="efficiency_excluded">Excluye eficiencia</string>
+    <string name="label_efficiency_suffix">| Eficiencia</string>
     <string name="btn_edit">Editar</string>
     <string name="btn_add_type">+  Agregar tipo</string>
     <string name="hidden_log_type_section_title">TIPOS OCULTOS</string>
@@ -55,7 +54,7 @@
     <!-- Category list / form -->
     <string name="category_section_title">CATEGORÍAS</string>
     <string name="btn_add_category">+  Agregar categoría</string>
-    <string name="category_type_count">%d tipos de sesión</string>
+    <string name="category_type_count">(%d)</string>
     <string name="category_add_title">Agregar categoría</string>
     <string name="category_edit_title">Editar categoría</string>
     <string name="category_name_hint">p. ej. Estudio</string>

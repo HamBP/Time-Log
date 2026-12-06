@@ -24,8 +24,7 @@
     <string name="manage_log_type_desc">기록할 세션 타입을 추가하고 수정합니다</string>
     <string name="manage_category_title">카테고리 관리</string>
     <string name="manage_category_desc">세션 타입을 묶는 카테고리를 추가하고 수정합니다</string>
-    <string name="efficiency_included">효율성 포함</string>
-    <string name="efficiency_excluded">효율성 미포함</string>
+    <string name="label_efficiency_suffix">| 효율성</string>
     <string name="btn_edit">수정</string>
     <string name="btn_add_type">+  새 타입 추가</string>
     <string name="hidden_log_type_section_title">숨김 처리된 로그 타입</string>
@@ -55,7 +54,7 @@
     <!-- Category list / form -->
     <string name="category_section_title">카테고리</string>
     <string name="btn_add_category">+  새 카테고리 추가</string>
-    <string name="category_type_count">%d개 세션 타입</string>
+    <string name="category_type_count">(%d)</string>
     <string name="category_add_title">카테고리 추가</string>
     <string name="category_edit_title">카테고리 수정</string>
     <string name="category_name_hint">예: 공부</string>
