@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,7 +36,6 @@ import me.algosketch.timelog.ui.theme.Background
 import me.algosketch.timelog.ui.theme.Surface
 import me.algosketch.timelog.ui.theme.TextPrimary
 import me.algosketch.timelog.ui.theme.TextTertiary
-import me.algosketch.timelog.ui.theme.WorkGreen
 
 private val cardBorderColor = Color.White.copy(alpha = 0.06f)
 
@@ -66,13 +61,11 @@ fun ManageScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ManageMenuCard(
-                icon = Icons.Default.Timer,
                 title = stringResource(R.string.manage_log_type_title),
                 description = stringResource(R.string.manage_log_type_desc),
                 onClick = onLogTypesClick,
             )
             ManageMenuCard(
-                icon = Icons.Default.Category,
                 title = stringResource(R.string.manage_category_title),
                 description = stringResource(R.string.manage_category_desc),
                 onClick = onCategoriesClick,
@@ -85,7 +78,6 @@ fun ManageScreen(
 
 @Composable
 private fun ManageMenuCard(
-    icon: ImageVector,
     title: String,
     description: String,
     onClick: () -> Unit,
@@ -101,20 +93,6 @@ private fun ManageMenuCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(WorkGreen.copy(alpha = 0.08f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = WorkGreen
-            )
-        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
