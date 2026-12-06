@@ -6,13 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
@@ -72,11 +76,12 @@ fun AppNavigation() {
     val backStack = rememberNavBackStack(TimerDestination)
     val currentDest = backStack.lastOrNull()
 
+    // 하단 내비게이션은 최상위 탭 3개에서만 보인다. 하위 화면은 각자의 상단 앱바(뒤로가기)로 이동한다.
     val activeTab = when (currentDest) {
-        is HistoryDestination, is HistoryDetailDestination -> 1
-        is ManageDestination, is LogTypeListDestination, is LogTypeAddDestination, is LogTypeEditDestination,
-        is CategoryListDestination, is CategoryAddDestination, is CategoryEditDestination -> 2
-        else -> 0
+        is TimerDestination -> 0
+        is HistoryDestination -> 1
+        is ManageDestination -> 2
+        else -> null
     }
 
     val switchTab: (NavKey) -> Unit = { dest ->
@@ -172,12 +177,17 @@ fun AppNavigation() {
             }
         )
 
-        BottomNavBar(
-            activeTab = activeTab,
-            onTimerClick = { switchTab(TimerDestination) },
-            onHistoryClick = { switchTab(HistoryDestination) },
-            onManageClick = { switchTab(ManageDestination) }
-        )
+        if (activeTab != null) {
+            BottomNavBar(
+                activeTab = activeTab,
+                onTimerClick = { switchTab(TimerDestination) },
+                onHistoryClick = { switchTab(HistoryDestination) },
+                onManageClick = { switchTab(ManageDestination) }
+            )
+        } else {
+            // edge-to-edge라 하단 바가 없으면 하위 화면이 시스템 내비게이션 바 아래로 들어가므로 그만큼 비운다.
+            Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
     }
 }
 
