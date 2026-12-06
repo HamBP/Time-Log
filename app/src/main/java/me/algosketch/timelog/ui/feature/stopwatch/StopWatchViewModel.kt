@@ -1,6 +1,7 @@
 package me.algosketch.timelog.ui.feature.stopwatch
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import me.algosketch.timelog.R
 import me.algosketch.timelog.data.LogRepository
 import me.algosketch.timelog.data.SessionRecorder
+import me.algosketch.timelog.data.StopResult
 import me.algosketch.timelog.data.local.entity.LogSessionEntity
 import me.algosketch.timelog.data.local.entity.LogTypeEntity
 import me.algosketch.timelog.notification.RecordingNotifier
@@ -74,6 +76,13 @@ class StopWatchViewModel @Inject constructor(
                 updateRecordingNotification()
             }
         }
+        viewModelScope.launch {
+            repository.getCategoriesFlow().collect { categories ->
+                _uiState.update { state ->
+                    state.copy(categories = categories.map { CategoryUiItem(it.id, it.name) })
+                }
+            }
+        }
         // 프로세스가 종료되기 전에 기록 중이던 세션이 있으면 이어서 기록한다.
         restoreActiveSession()
         viewModelScope.launch {
@@ -103,10 +112,12 @@ class StopWatchViewModel @Inject constructor(
                     ?.let { ChronoUnit.SECONDS.between(it, LocalDateTime.now()) }
                     ?: 0L
                 sessionStartTime = null
+                // 10초 미만이라 버려진 세션이면 가장 최근에 저장된 세션의 길이를 보여준다.
+                val shownSeconds = if (elapsed < SessionRecorder.MIN_SESSION_SECONDS) latestSavedSessionSeconds() else elapsed
                 _uiState.update { state ->
                     state.copy(
                         activeTypeId = null,
-                        currentSessionTime = formatElapsed(elapsed),
+                        currentSessionTime = formatElapsed(shownSeconds),
                         logTypes = buildLogTypeUiItems(activeTypeId = null),
                         todaySummary = computeTodaySummary(activeTypeId = null),
                     )
@@ -186,7 +197,7 @@ class StopWatchViewModel @Inject constructor(
                                 formatElapsed(activeElapsed)
                             } else {
                                 // 정지 상태에서는 가장 최근 세션의 길이를 보여준다. 수정 화면에서 바꾼 값도 반영된다.
-                                formatElapsed(sessions.firstOrNull()?.let { ChronoUnit.SECONDS.between(it.startedAt, it.endedAt) } ?: 0L)
+                                formatElapsed(latestSavedSessionSeconds())
                             },
                         )
                     }
@@ -206,6 +217,16 @@ class StopWatchViewModel @Inject constructor(
         if (current == typeId) return
         if (current != null) finishSession(current)
         startSession(typeId)
+    }
+
+    /** 카테고리 아코디언을 접거나 편다. 접힘 상태는 Activity 스코프 ViewModel에 있어 탭을 오가도 유지된다. */
+    fun onCategoryToggle(categoryId: Int) {
+        _uiState.update { state ->
+            val collapsed = state.collapsedCategoryIds
+            state.copy(
+                collapsedCategoryIds = if (categoryId in collapsed) collapsed - categoryId else collapsed + categoryId
+            )
+        }
     }
 
     fun onStopClick() {
@@ -259,20 +280,37 @@ class StopWatchViewModel @Inject constructor(
         val endTime = LocalDateTime.now()
         val elapsed = ChronoUnit.SECONDS.between(startTime, endTime)
 
-        // 저장 후 DB 구독으로 다시 계산되지만, 그 사이 누적 시간이 잠깐 줄어 보이지 않도록 먼저 더해 둔다.
-        accumulatedSeconds[typeId] = (accumulatedSeconds[typeId] ?: 0L) + elapsed
         // 화면이 곧바로 사라져도 저장이 취소되지 않도록 앱 스코프에서 저장한다.
-        sessionRecorder.stop(endTime)
+        val saved = when (sessionRecorder.stop(endTime)) {
+            is StopResult.Saving -> true
+            StopResult.TooShort -> {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.toast_session_too_short, SessionRecorder.MIN_SESSION_SECONDS),
+                    Toast.LENGTH_SHORT,
+                ).show()
+                false
+            }
+            StopResult.NoSession -> false
+        }
+        if (saved) {
+            // 저장 후 DB 구독으로 다시 계산되지만, 그 사이 누적 시간이 잠깐 줄어 보이지 않도록 먼저 더해 둔다.
+            accumulatedSeconds[typeId] = (accumulatedSeconds[typeId] ?: 0L) + elapsed
+        }
 
         _uiState.update { state ->
             state.copy(
-                // 정지 후에도 방금 끝난 세션의 길이를 그대로 보여준다.
-                currentSessionTime = formatElapsed(elapsed),
+                // 정지 후에도 방금 끝난 세션의 길이를 보여준다. 버린 세션이면 가장 최근에 저장된 세션의 길이.
+                currentSessionTime = formatElapsed(if (saved) elapsed else latestSavedSessionSeconds()),
                 logTypes = buildLogTypeUiItems(),
                 todaySummary = computeTodaySummary(),
             )
         }
     }
+
+    /** 오늘 저장된 세션 중 가장 최근 세션의 길이. 없으면 0. */
+    private fun latestSavedSessionSeconds(): Long =
+        todaySessions.firstOrNull()?.let { ChronoUnit.SECONDS.between(it.startedAt, it.endedAt) } ?: 0L
 
     /**
      * 날짜가 바뀌었으면 진행 중인 세션을 자정 기준으로 끊어 저장하고, 오늘 기록을 초기화한다.
@@ -363,6 +401,7 @@ class StopWatchViewModel @Inject constructor(
             accumulatedTime = formatElapsed(total),
             isActive = type.id == activeTypeId,
             includeEfficiency = type.includeEfficiency,
+            categoryId = type.categoryId,
         )
     }
 

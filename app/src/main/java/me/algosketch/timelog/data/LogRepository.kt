@@ -1,9 +1,11 @@
 package me.algosketch.timelog.data
 
 import kotlinx.coroutines.flow.Flow
+import me.algosketch.timelog.data.local.dao.LogCategoryDao
 import me.algosketch.timelog.data.local.dao.LogSessionDao
 import me.algosketch.timelog.data.local.dao.LogTypeDao
 import me.algosketch.timelog.data.local.entity.DailyAggregate
+import me.algosketch.timelog.data.local.entity.LogCategoryEntity
 import me.algosketch.timelog.data.local.entity.LogSessionEntity
 import me.algosketch.timelog.data.local.entity.LogTypeEntity
 import me.algosketch.timelog.data.local.entity.SessionDetail
@@ -17,6 +19,7 @@ import javax.inject.Singleton
 class LogRepository @Inject constructor(
     private val logTypeDao: LogTypeDao,
     private val logSessionDao: LogSessionDao,
+    private val logCategoryDao: LogCategoryDao,
     private val activeSessionHolder: ActiveSessionHolder,
 ) {
     suspend fun getActiveLogTypes(): List<LogTypeEntity> = logTypeDao.getAllActive()
@@ -28,7 +31,13 @@ class LogRepository @Inject constructor(
 
     fun getHiddenLogTypesFlow(): Flow<List<LogTypeEntity>> = logTypeDao.getAllHiddenFlow()
 
-    suspend fun addLogType(name: String, colorHex: String, icon: String, includeEfficiency: Boolean) {
+    suspend fun addLogType(
+        name: String,
+        colorHex: String,
+        icon: String,
+        includeEfficiency: Boolean,
+        categoryId: Int,
+    ) {
         // 숨김 타입과 순서가 겹치지 않도록 전체 최댓값 다음 순서를 쓴다.
         val sortOrder = logTypeDao.getMaxSortOrder() + 1
         logTypeDao.insert(
@@ -40,6 +49,7 @@ class LogRepository @Inject constructor(
                 sortOrder = sortOrder,
                 isActive = true,
                 includeEfficiency = includeEfficiency,
+                categoryId = categoryId,
             )
         )
     }
@@ -56,6 +66,7 @@ class LogRepository @Inject constructor(
         colorHex: String,
         icon: String,
         includeEfficiency: Boolean,
+        categoryId: Int,
     ) {
         val existing = logTypeDao.getById(id) ?: return
         logTypeDao.update(
@@ -64,6 +75,7 @@ class LogRepository @Inject constructor(
                 colorHex = colorHex,
                 icon = icon,
                 includeEfficiency = includeEfficiency,
+                categoryId = categoryId,
             )
         )
     }
@@ -91,6 +103,46 @@ class LogRepository @Inject constructor(
         logTypeDao.hide(typeId, isActive = true)
     }
 
+    fun getCategoriesFlow(): Flow<List<LogCategoryEntity>> = logCategoryDao.getAllFlow()
+
+    suspend fun getCategory(id: Int): LogCategoryEntity? = logCategoryDao.getById(id)
+
+    suspend fun addCategory(name: String) {
+        // 새 카테고리는 맨 뒤에 둔다.
+        val sortOrder = logCategoryDao.getMaxSortOrder() + 1
+        logCategoryDao.insert(LogCategoryEntity(id = 0, name = name, sortOrder = sortOrder))
+    }
+
+    /**
+     * 속한 타입이 없고 마지막 남은 카테고리가 아닐 때만 삭제할 수 있다.
+     * 마지막 카테고리를 지우면 새 타입이 속할 곳이 없어지므로 막는다.
+     */
+    suspend fun canDeleteCategory(categoryId: Int): Boolean =
+        logTypeDao.countByCategory(categoryId) == 0 && logCategoryDao.count() > 1
+
+    /**
+     * 삭제 가능할 때만 카테고리를 삭제한다. 화면을 연 뒤 타입이 옮겨왔을 수 있으므로 실행 시점에 다시 확인한다.
+     * @return 삭제했으면 true
+     */
+    suspend fun deleteCategoryIfEmpty(categoryId: Int): Boolean {
+        if (!canDeleteCategory(categoryId)) return false
+        logCategoryDao.deleteById(categoryId)
+        return true
+    }
+
+    /** 전달한 id 순서대로 카테고리 순서를 저장한다. */
+    suspend fun reorderCategories(orderedIds: List<Int>) {
+        val categories = orderedIds.mapIndexedNotNull { index, id ->
+            logCategoryDao.getById(id)?.copy(sortOrder = index)
+        }
+        logCategoryDao.updateAll(categories)
+    }
+
+    suspend fun updateCategory(id: Int, name: String) {
+        val existing = logCategoryDao.getById(id) ?: return
+        logCategoryDao.update(existing.copy(name = name))
+    }
+
     suspend fun saveSession(typeId: Int, startedAt: LocalDateTime, endedAt: LocalDateTime) {
         logSessionDao.insert(
             LogSessionEntity(id = 0, typeId = typeId, startedAt = startedAt, endedAt = endedAt)
@@ -113,6 +165,11 @@ class LogRepository @Inject constructor(
     suspend fun updateSessionTime(id: Int, startedAt: LocalDateTime, endedAt: LocalDateTime) {
         val existing = logSessionDao.getById(id) ?: return
         logSessionDao.update(existing.copy(startedAt = startedAt, endedAt = endedAt))
+    }
+
+    /** 저장된 세션을 영구 삭제한다. 복구할 수 없다. */
+    suspend fun deleteSession(id: Int) {
+        logSessionDao.deleteById(id)
     }
 
     suspend fun getLastSession(): LogSessionEntity? = logSessionDao.getLastSession()

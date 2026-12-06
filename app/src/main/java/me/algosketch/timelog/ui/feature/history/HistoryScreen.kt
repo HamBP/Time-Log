@@ -15,9 +15,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,13 +56,20 @@ fun HistoryScreen(
     onRecordClick: (String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryContent(uiState = uiState, onRecordClick = onRecordClick)
+    HistoryContent(
+        uiState = uiState,
+        onRecordClick = onRecordClick,
+        onPrevMonthClick = viewModel::onPrevMonthClick,
+        onNextMonthClick = viewModel::onNextMonthClick,
+    )
 }
 
 @Composable
 private fun HistoryContent(
     uiState: HistoryUiState,
     onRecordClick: (String) -> Unit = {},
+    onPrevMonthClick: () -> Unit = {},
+    onNextMonthClick: () -> Unit = {},
 ) {
     val totalWorkHours = uiState.totalWorkTime / 60
     val totalWorkMins = uiState.totalWorkTime % 60
@@ -71,14 +85,44 @@ private fun HistoryContent(
             .statusBarsPadding()
     ) {
         item {
-            TabTitle(text = stringResource(R.string.history_title))
+            // 탭 이름과 같은 문구를 제목으로 쓴다.
+            TabTitle(text = stringResource(R.string.nav_history))
+        }
+        item {
+            // 선택한 달을 가운데에 두고 양옆 화살표로 달을 옮긴다.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MonthArrowButton(
+                    icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.cd_prev_month),
+                    enabled = uiState.canGoPrevMonth,
+                    onClick = onPrevMonthClick,
+                )
+                Text(
+                    text = uiState.monthLabel,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = TextPrimary,
+                    lineHeight = 24.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+                MonthArrowButton(
+                    icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.cd_next_month),
+                    enabled = uiState.canGoNextMonth,
+                    onClick = onNextMonthClick,
+                )
+            }
         }
         item {
             MonthSummaryCard(
                 avgEfficiency = "${uiState.monthlyEfficiency}%",
                 totalWork = totalWorkDisplay,
                 recordedDays = stringResource(R.string.recorded_days_value, uiState.recordedDays),
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp)
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp)
             )
         }
         item {
@@ -89,6 +133,26 @@ private fun HistoryContent(
             )
         }
         item { Spacer(modifier = Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun MonthArrowButton(
+    icon: ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(32.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = if (enabled) TextSecondary else TextTertiary.copy(alpha = 0.3f)
+        )
     }
 }
 
@@ -189,6 +253,19 @@ private fun DailyRecordSection(
             lineHeight = 16.5.sp
         )
         Spacer(modifier = Modifier.height(10.dp))
+        if (records.isEmpty()) {
+            Text(
+                text = stringResource(R.string.history_month_empty),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Normal,
+                color = TextTertiary,
+                textAlign = TextAlign.Center,
+                lineHeight = 18.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp)
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             records.forEach { record ->
                 DailyRecordCard(
@@ -317,6 +394,9 @@ private fun DailyRecordCard(
 private fun PreviewHistoryScreen() {
     HistoryContent(
         uiState = HistoryUiState(
+            monthLabel = "6월",
+            canGoPrevMonth = true,
+            canGoNextMonth = false,
             records = listOf(
                 DailyRecord("6월 6일 (토)", 8, 80, "4시간 0분", "1시간 0분"),
                 DailyRecord("6월 5일 (금)", 12, 77, "5시간 0분", "1시간 30분"),

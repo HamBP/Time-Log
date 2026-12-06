@@ -15,12 +15,16 @@
     <string name="label_efficiency">Eficiencia</string>
     <string name="label_rest">Descanso</string>
     <string name="session_log_title">Registro de sesiones</string>
+    <string name="toast_session_too_short">Las sesiones de menos de %d segundos no se registran</string>
+    <string name="cd_expand">Expandir</string>
+    <string name="cd_collapse">Contraer</string>
 
-    <!-- Settings -->
-    <string name="settings_label">AJUSTES</string>
-    <string name="log_type_section_title">TIPOS DE REGISTRO</string>
-    <string name="efficiency_included">Incluye eficiencia</string>
-    <string name="efficiency_excluded">Excluye eficiencia</string>
+    <!-- Manage / session types -->
+    <string name="manage_log_type_title">Sesiones</string>
+    <string name="manage_log_type_desc">Agrega y edita los tipos de sesión que registras</string>
+    <string name="manage_category_title">Categorías</string>
+    <string name="manage_category_desc">Agrega y edita las categorías que agrupan tipos de sesión</string>
+    <string name="label_efficiency_suffix">| Eficiencia</string>
     <string name="btn_edit">Editar</string>
     <string name="btn_add_type">+  Agregar tipo</string>
     <string name="hidden_log_type_section_title">TIPOS OCULTOS</string>
@@ -32,6 +36,7 @@
     <string name="field_name_hint">Ej: Estudiando</string>
     <string name="field_color">Color</string>
     <string name="field_icon">Ícono</string>
+    <string name="field_category">Categoría</string>
     <string name="efficiency_check_title">Revisión de eficiencia</string>
     <string name="segment_include">Incluir</string>
     <string name="segment_exclude">Excluir</string>
@@ -46,8 +51,21 @@
     <string name="dialog_hide_type_title">Ocultar tipo</string>
     <string name="dialog_hide_type_message">Este tipo tiene registros relacionados y no se puede eliminar. Se ocultará en su lugar.</string>
 
+    <!-- Category list / form -->
+    <string name="category_section_title">CATEGORÍAS</string>
+    <string name="btn_add_category">+  Agregar categoría</string>
+    <string name="category_type_count">(%d)</string>
+    <string name="category_add_title">Agregar categoría</string>
+    <string name="category_edit_title">Editar categoría</string>
+    <string name="category_name_hint">p. ej. Estudio</string>
+    <string name="cd_reorder">Reordenar</string>
+    <string name="category_delete_disabled_hint">No se puede eliminar una categoría con tipos de sesión ni la última categoría</string>
+    <string name="dialog_delete_category_title">Eliminar categoría</string>
+    <string name="dialog_delete_category_message">Se eliminará la categoría</string>
     <!-- History -->
-    <string name="history_title">Productividad del mes</string>
+    <string name="history_month_empty">No hay registros este mes</string>
+    <string name="cd_prev_month">Mes anterior</string>
+    <string name="cd_next_month">Mes siguiente</string>
     <string name="label_avg_efficiency">Eficiencia media</string>
     <string name="label_total_work">Trabajo total</string>
     <string name="label_recorded_days">Días registrados</string>
@@ -71,11 +89,13 @@
     <string name="time_range_limit">Permitido  %1$s – %2$s</string>
     <string name="error_time_out_of_range">Fuera del rango permitido</string>
     <string name="btn_confirm">Confirmar</string>
+    <string name="dialog_delete_session_title">Eliminar sesión</string>
+    <string name="dialog_delete_session_message">Las sesiones eliminadas no se pueden recuperar.</string>
 
     <!-- Navigation -->
     <string name="nav_timer">Registro</string>
-    <string name="nav_history">Historial</string>
-    <string name="nav_settings">Ajustes</string>
+    <string name="nav_history">Productividad</string>
+    <string name="nav_manage">Gestión</string>
 
     <!-- Duration formats -->
     <string name="duration_hours_only">%dh</string>
@@ -86,6 +106,8 @@
     <string name="time_format_pattern">H:mm</string>
     <string name="time_seconds_format_pattern">H:mm:ss</string>
     <string name="date_format_pattern">d MMM (EEE)</string>
+    <string name="month_format_pattern">MMMM</string>
+    <string name="year_month_format_pattern">MMMM \'de\' yyyy</string>
 
     <!-- Recording notification -->
     <string name="recording_channel_name">Grabación en curso</string>

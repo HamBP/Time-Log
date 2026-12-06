@@ -82,4 +82,7 @@ interface LogSessionDao {
 
     @Delete
     suspend fun delete(logSession: LogSessionEntity)
+
+    @Query("DELETE FROM log_sessions WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }

@@ -1,4 +1,4 @@
-package me.algosketch.timelog.ui.feature.settings
+package me.algosketch.timelog.ui.feature.logtypelist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import me.algosketch.timelog.R
-import me.algosketch.timelog.ui.component.TabTitle
+import me.algosketch.timelog.ui.component.TimeLogAppBar
 import me.algosketch.timelog.ui.theme.Background
 import me.algosketch.timelog.ui.theme.Surface
 import me.algosketch.timelog.ui.theme.TextPrimary
@@ -51,22 +53,25 @@ private val NeutralLogTypeColor = TextTertiary
 private val cardBorderColor = Color.White.copy(alpha = 0.06f)
 
 @Composable
-fun SettingsScreen(
+fun LogTypeListScreen(
+    onBack: () -> Unit = {},
     onAddClick: () -> Unit = {},
     onEditClick: (Int) -> Unit = {},
-    viewModel: SettingsViewModel = hiltViewModel(),
+    viewModel: LogTypeListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsContent(
+    LogTypeListContent(
         uiState = uiState,
+        onBack = onBack,
         onAddClick = onAddClick,
         onEditClick = onEditClick,
     )
 }
 
 @Composable
-private fun SettingsContent(
-    uiState: SettingsUiState,
+private fun LogTypeListContent(
+    uiState: LogTypeListUiState,
+    onBack: () -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (Int) -> Unit,
 ) {
@@ -75,54 +80,60 @@ private fun SettingsContent(
             .fillMaxSize()
             .background(Background)
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
     ) {
-        TabTitle(text = stringResource(R.string.settings_label))
+        TimeLogAppBar(title = stringResource(R.string.manage_log_type_title), onBack = onBack)
 
-        SectionTitle(
-            text = stringResource(R.string.log_type_section_title),
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp)
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, top = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            uiState.logTypes.forEach { logType ->
-                LogTypeCard(
-                    logType = logType,
-                    onEditClick = { onEditClick(logType.id) },
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            // 활성 타입을 카테고리별로 묶어 보여준다. 기록 탭과 달리 접기 기능은 없다.
+            uiState.groups.forEachIndexed { index, group ->
+                SectionTitle(
+                    text = group.categoryName,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = if (index == 0) 20.dp else 24.dp)
                 )
-            }
 
-            AddTypeButton(onClick = onAddClick)
-        }
-
-        // 숨김 처리된 타입이 있을 때만 목록을 보여준다. 수정 화면에서 복구할 수 있다.
-        if (uiState.hiddenLogTypes.isNotEmpty()) {
-            SectionTitle(
-                text = stringResource(R.string.hidden_log_type_section_title),
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                uiState.hiddenLogTypes.forEach { logType ->
-                    LogTypeCard(
-                        logType = logType,
-                        onEditClick = { onEditClick(logType.id) },
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    group.logTypes.forEach { logType ->
+                        LogTypeCard(
+                            logType = logType,
+                            onEditClick = { onEditClick(logType.id) },
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Box(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+                AddTypeButton(onClick = onAddClick)
+            }
+
+            // 숨김 처리된 타입이 있을 때만 목록을 보여준다. 수정 화면에서 복구할 수 있다.
+            if (uiState.hiddenLogTypes.isNotEmpty()) {
+                SectionTitle(
+                    text = stringResource(R.string.hidden_log_type_section_title),
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    uiState.hiddenLogTypes.forEach { logType ->
+                        LogTypeCard(
+                            logType = logType,
+                            onEditClick = { onEditClick(logType.id) },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 
@@ -139,17 +150,13 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** 카드 전체를 눌러 수정 화면으로 이동한다. 효율 포함 타입만 이름 옆에 " | 효율성"을 붙인다. */
 @Composable
 private fun LogTypeCard(
     logType: LogType,
     onEditClick: () -> Unit,
 ) {
     val displayColor = if (logType.includeEfficiency) logType.color else NeutralLogTypeColor
-    val subtitle = if (logType.includeEfficiency) {
-        stringResource(R.string.efficiency_included)
-    } else {
-        stringResource(R.string.efficiency_excluded)
-    }
 
     Row(
         modifier = Modifier
@@ -157,6 +164,7 @@ private fun LogTypeCard(
             .clip(RoundedCornerShape(12.dp))
             .background(Surface)
             .border(1.dp, cardBorderColor, RoundedCornerShape(12.dp))
+            .clickable(onClick = onEditClick)
             .padding(17.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -175,7 +183,10 @@ private fun LogTypeCard(
                 tint = displayColor
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = logType.name,
                 fontSize = 15.sp,
@@ -183,43 +194,22 @@ private fun LogTypeCard(
                 color = TextPrimary,
                 lineHeight = 22.5.sp
             )
-            Spacer(modifier = Modifier.height(3.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(displayColor)
-                )
+            if (logType.includeEfficiency) {
                 Text(
-                    text = subtitle,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = displayColor,
-                    lineHeight = 18.sp
+                    text = stringResource(R.string.label_efficiency_suffix),
+                    fontSize = 13.sp,
+                    color = TextTertiary,
+                    lineHeight = 19.5.sp,
+                    modifier = Modifier.padding(start = 6.dp)
                 )
             }
         }
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.03f))
-                .border(1.dp, cardBorderColor, RoundedCornerShape(6.dp))
-                .clickable(onClick = onEditClick)
-                .padding(horizontal = 13.dp, vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.btn_edit),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal,
-                color = TextSecondary,
-                lineHeight = 18.sp
-            )
-        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = stringResource(R.string.btn_edit),
+            modifier = Modifier.size(20.dp),
+            tint = TextTertiary
+        )
     }
 }
 
@@ -261,17 +251,20 @@ private fun AddTypeButton(onClick: () -> Unit) {
 
 @Preview(showBackground = true, backgroundColor = 0xFF0F0F11)
 @Composable
-private fun PreviewSettingsScreen() {
-    SettingsContent(
-        uiState = SettingsUiState(
+private fun PreviewLogTypeListScreen() {
+    LogTypeListContent(
+        uiState = LogTypeListUiState(
             logTypes = listOf(
-                LogType("일하는 중", "play_arrow", Color(0xFF4ADE80), true),
-                LogType("쉬는 중", "free_breakfast", Color(0xFFFB923C), false),
+                LogType("일하는 중", "play_arrow", Color(0xFF4ADE80), true, id = 1, categoryId = 1),
+                LogType("쉬는 중", "free_breakfast", Color(0xFFFB923C), false, id = 2, categoryId = 1),
+                LogType("영어", "menu_book", Color(0xFF60A5FA), true, id = 3, categoryId = 2),
             ),
+            categories = listOf(CategoryHeader(1, "기본"), CategoryHeader(2, "공부")),
             hiddenLogTypes = listOf(
                 LogType("공부 중", "menu_book", Color(0xFFA78BFA), true),
             ),
         ),
+        onBack = {},
         onAddClick = {},
         onEditClick = {},
     )

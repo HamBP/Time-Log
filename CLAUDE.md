@@ -33,11 +33,11 @@ Dependencies and versions are centralized in `gradle/libs.versions.toml` (versio
 **Navigation: AndroidX Navigation3** (not the older Compose Navigation). Destinations are `@Serializable data object`s implementing `NavKey` in `ui/navigation/AppNavigation.kt`. Navigation is a `rememberNavBackStack` driven by a custom bottom bar; tab switches `clear()` then `add()` the destination (single-level tabs, no deep back stack).
 
 **Data layer: Room (`data/local/`).**
-- `AppDatabase` (currently `version = 4`) exposes `LogTypeDao` and `LogSessionDao`. `LogRepository` is the single `@Singleton` access point — UI/ViewModels never touch DAOs directly.
-- Two entities: `LogTypeEntity` (an activity category: name, colorHex, icon, `includeEfficiency` flag) and `LogSessionEntity` (a tracked interval: `typeId`, `startedAt`, `endedAt`).
+- `AppDatabase` (currently `version = 6`) exposes `LogTypeDao`, `LogSessionDao`, and `LogCategoryDao`. `LogRepository` is the single `@Singleton` access point — UI/ViewModels never touch DAOs directly.
+- Three entities: `LogCategoryEntity` (a group of log types: id, name, user-defined `sortOrder`), `LogTypeEntity` (an activity type: name, colorHex, icon, `includeEfficiency` flag, `categoryId`), and `LogSessionEntity` (a tracked interval: `typeId`, `startedAt`, `endedAt`). Category id 1 is the default "기본" category created by migration; a category can be deleted only when it has no log types (hidden included) and is not the last one, so don't assume id 1 exists.
 - `LocalDateTime` is persisted as **epoch seconds** via `Converters` (system default zone). SQL that does date math relies on this — see `getDailyAggregates()` using `date(s.startedAt, 'unixepoch', 'localtime')` and `endedAt - startedAt` for durations. Keep the stored unit in seconds.
 - History totals are computed in SQL via the `DailyAggregate` projection (GROUP BY day), not in Kotlin.
-- The DB uses `fallbackToDestructiveMigration()` and seeds two default log types on first open via a `RoomDatabase.Callback`. There is an open TODO to replace destructive migration before release; bumping schema currently wipes data.
+- Schema changes from v4 onward use real `Migration`s in `data/local/Migrations.kt` (v4 → v5 adds categories, v5 → v6 adds category `sortOrder`). When adding a NOT NULL column via `ALTER TABLE`, set a matching `@ColumnInfo(defaultValue = …)` on the entity so Room's schema validation passes. `fallbackToDestructiveMigration()` remains only for pre-v4 databases. A `RoomDatabase.Callback` seeds the default category and two default log types on open when the tables are empty.
 
 **String-keyed colors and icons.** `LogTypeEntity` stores `colorHex` (e.g. `"#4ADE80"`) and `icon` (e.g. `"play_arrow"`) as plain strings. Convert at the UI boundary with `String.toComposeColor()` (`ui/theme/ColorExt`) and `String.toMaterialIcon()` (`ui/util/IconMapper`). When adding a new selectable icon, add a `when` branch in `IconMapper`.
 
@@ -53,9 +53,9 @@ The app is fully localized. **Korean is the base locale** living in `res/values/
 
 - 지시 사항에 대한 의도 혹은 누락된 정보로 인해 의문이 있을 경우, 이를 임의 구현하지 않고 질문해도 된다.
 - 대답은 한국어로.
-- 코드 변경 후 빌드(`./gradlew assembleDebug`)에 성공하면 별도 요청 없이 커밋한다. 실패하면 커밋하지 않고 보고한다. `main`에 있으면 작업 브랜치를 새로 만든 뒤 커밋한다.
+- 코드 변경 후 빌드(`./gradlew assembleDebug`)에 성공하면 별도 요청 없이 커밋한다. 실패하면 커밋하지 않고 보고한다. `main`이나 `develop`에 있으면 `develop`에서 작업 브랜치를 새로 만든 뒤 커밋한다.
 - 커밋은 하나로 몰지 말고 리뷰하기 좋은 단위로 나눈다.
-- 이슈 수정을 지시받으면 `main`에서 `feat/<이슈번호>` 브랜치를 만들고, 구현이 끝나면 push 후 PR(base `main`, `--assignee @me`)까지 올린다. 이슈가 아닌 작업은 push·PR을 자동으로 하지 않는다.
+- 이슈 수정을 지시받으면 `develop`에서 `feat/<이슈번호>` 브랜치를 만들고, 구현이 끝나면 push 후 PR(base `develop`, `--assignee @me`)까지 올린다. `main`에는 직접 작업하지 않는다. `develop`에 머지하면 이슈가 자동으로 닫히지 않으므로, PR을 머지한 뒤 연결된 이슈를 `gh issue close`로 직접 닫는다. 이슈가 아닌 작업은 push·PR을 자동으로 하지 않는다.
 - 프롬프트마다 docs 수정이 필요한지 판단해 필요하면 수정한다.
 
 ## 프로젝트 문서 (docs/)
