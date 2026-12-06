@@ -29,6 +29,13 @@ class LogTypeListViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            repository.getCategoriesFlow().collect { categories ->
+                _uiState.update { state ->
+                    state.copy(categories = categories.map { CategoryHeader(it.id, it.name) })
+                }
+            }
+        }
+        viewModelScope.launch {
             repository.getHiddenLogTypesFlow().collect { entities ->
                 _uiState.update { state ->
                     state.copy(hiddenLogTypes = entities.map { it.toDomain() })
@@ -44,4 +51,5 @@ private fun LogTypeEntity.toDomain() = LogType(
     icon = icon,
     color = colorHex.toComposeColor(),
     includeEfficiency = includeEfficiency,
+    categoryId = categoryId,
 )

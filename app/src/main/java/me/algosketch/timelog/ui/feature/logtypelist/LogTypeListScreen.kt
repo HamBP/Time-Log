@@ -82,24 +82,29 @@ private fun LogTypeListContent(
         TimeLogAppBar(title = stringResource(R.string.manage_log_type_title), onBack = onBack)
 
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            SectionTitle(
-                text = stringResource(R.string.log_type_section_title),
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp)
-            )
+            // 활성 타입을 카테고리별로 묶어 보여준다. 기록 탭과 달리 접기 기능은 없다.
+            uiState.groups.forEachIndexed { index, group ->
+                SectionTitle(
+                    text = group.categoryName,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = if (index == 0) 20.dp else 24.dp)
+                )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                uiState.logTypes.forEach { logType ->
-                    LogTypeCard(
-                        logType = logType,
-                        onEditClick = { onEditClick(logType.id) },
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    group.logTypes.forEach { logType ->
+                        LogTypeCard(
+                            logType = logType,
+                            onEditClick = { onEditClick(logType.id) },
+                        )
+                    }
                 }
+            }
 
+            Box(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
                 AddTypeButton(onClick = onAddClick)
             }
 
@@ -269,9 +274,11 @@ private fun PreviewLogTypeListScreen() {
     LogTypeListContent(
         uiState = LogTypeListUiState(
             logTypes = listOf(
-                LogType("일하는 중", "play_arrow", Color(0xFF4ADE80), true),
-                LogType("쉬는 중", "free_breakfast", Color(0xFFFB923C), false),
+                LogType("일하는 중", "play_arrow", Color(0xFF4ADE80), true, id = 1, categoryId = 1),
+                LogType("쉬는 중", "free_breakfast", Color(0xFFFB923C), false, id = 2, categoryId = 1),
+                LogType("영어", "menu_book", Color(0xFF60A5FA), true, id = 3, categoryId = 2),
             ),
+            categories = listOf(CategoryHeader(1, "기본"), CategoryHeader(2, "공부")),
             hiddenLogTypes = listOf(
                 LogType("공부 중", "menu_book", Color(0xFFA78BFA), true),
             ),

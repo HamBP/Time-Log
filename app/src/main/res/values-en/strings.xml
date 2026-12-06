@@ -23,7 +23,6 @@
     <string name="manage_log_type_desc">Add and edit the session types you record</string>
     <string name="manage_category_title">Categories</string>
     <string name="manage_category_desc">Add and edit categories that group session types</string>
-    <string name="log_type_section_title">LOG TYPES</string>
     <string name="efficiency_included">Includes efficiency</string>
     <string name="efficiency_excluded">Excludes efficiency</string>
     <string name="btn_edit">Edit</string>

@@ -23,7 +23,6 @@
     <string name="manage_log_type_desc">Agrega y edita los tipos de sesión que registras</string>
     <string name="manage_category_title">Categorías</string>
     <string name="manage_category_desc">Agrega y edita las categorías que agrupan tipos de sesión</string>
-    <string name="log_type_section_title">TIPOS DE REGISTRO</string>
     <string name="efficiency_included">Incluye eficiencia</string>
     <string name="efficiency_excluded">Excluye eficiencia</string>
     <string name="btn_edit">Editar</string>
