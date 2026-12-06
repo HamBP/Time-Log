@@ -12,6 +12,18 @@ import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** [SessionRecorder.stop]의 결과. */
+sealed interface StopResult {
+    /** 진행 중 세션이 없었다. */
+    data object NoSession : StopResult
+
+    /** [SessionRecorder.MIN_SESSION_SECONDS]보다 짧아 저장하지 않고 버렸다. */
+    data object TooShort : StopResult
+
+    /** 저장을 시작했다. [job]이 끝나면 저장이 완료된다. */
+    data class Saving(val job: Job) : StopResult
+}
+
 /**
  * 진행 중 세션의 시작·정지·자정 분할을 담당한다. 화면(ViewModel)이 없을 때도
  * 알림의 정지 버튼에서 같은 경로로 세션을 저장할 수 있도록 앱 스코프에서 동작한다.
@@ -37,14 +49,21 @@ class SessionRecorder @Inject constructor(
     /**
      * 진행 중 세션을 [endedAt]에 끝내 log_sessions에 저장한다. 자정을 넘겼으면 날짜마다 나눠 저장한다.
      * 저장이 끝난 뒤에 진행 중 상태를 지우므로, 도중에 프로세스가 죽어도 세션이 사라지지 않는다.
+     * 시작부터 [MIN_SESSION_SECONDS]초가 지나지 않았으면 저장하지 않고 진행 중 상태만 지운다.
      */
-    fun stop(endedAt: LocalDateTime): Job? {
-        val session = holder.session.value ?: return null
-        return scope.launch {
-            saveSplitByDay(session.typeId, session.startedAt, endedAt)
-            // 저장하는 사이 새 세션이 시작됐다면 그 세션은 지우지 않는다.
+    fun stop(endedAt: LocalDateTime): StopResult {
+        val session = holder.session.value ?: return StopResult.NoSession
+        if (ChronoUnit.SECONDS.between(session.startedAt, endedAt) < MIN_SESSION_SECONDS) {
             holder.compareAndSet(session, null)
+            return StopResult.TooShort
         }
+        return StopResult.Saving(
+            scope.launch {
+                saveSplitByDay(session.typeId, session.startedAt, endedAt)
+                // 저장하는 사이 새 세션이 시작됐다면 그 세션은 지우지 않는다.
+                holder.compareAndSet(session, null)
+            }
+        )
     }
 
     /**
@@ -59,6 +78,11 @@ class SessionRecorder @Inject constructor(
         if (!holder.compareAndSet(session, continued)) return holder.session.value
         scope.launch { saveSplitByDay(session.typeId, session.startedAt, midnight) }
         return continued
+    }
+
+    companion object {
+        /** 이보다 짧은 세션(초)은 정지할 때 저장하지 않는다. 자정 분할로 끊긴 앞부분에는 적용하지 않는다. */
+        const val MIN_SESSION_SECONDS = 10L
     }
 
     private suspend fun saveSplitByDay(typeId: Int, startedAt: LocalDateTime, endedAt: LocalDateTime) {

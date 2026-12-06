@@ -15,6 +15,7 @@
     <string name="label_efficiency">Eficiencia</string>
     <string name="label_rest">Descanso</string>
     <string name="session_log_title">Registro de sesiones</string>
+    <string name="toast_session_too_short">Las sesiones de menos de %d segundos no se registran</string>
     <string name="cd_expand">Expandir</string>
     <string name="cd_collapse">Contraer</string>
 
@@ -90,6 +91,8 @@
     <string name="time_range_limit">Permitido  %1$s – %2$s</string>
     <string name="error_time_out_of_range">Fuera del rango permitido</string>
     <string name="btn_confirm">Confirmar</string>
+    <string name="dialog_delete_session_title">Eliminar sesión</string>
+    <string name="dialog_delete_session_message">Las sesiones eliminadas no se pueden recuperar.</string>
 
     <!-- Navigation -->
     <string name="nav_timer">Registro</string>
