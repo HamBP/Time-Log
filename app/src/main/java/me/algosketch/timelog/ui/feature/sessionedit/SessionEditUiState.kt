@@ -17,6 +17,7 @@ data class SessionEditUiState(
     val minStartTime: LocalTime = LocalTime.MIDNIGHT,
     // 종료 시간 상한: 다음 세션(진행 중 포함) 시작 시각과 현재 시각 중 이른 값
     val maxEndTime: LocalTime = LocalTime.MIDNIGHT,
+    val showDeleteDialog: Boolean = false,
 ) {
     // 시작 시간의 상한은 종료 시간, 종료 시간의 하한은 시작 시간이다.
     val isStartValid: Boolean = startTime >= minStartTime && startTime < endTime

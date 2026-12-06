@@ -167,6 +167,11 @@ class LogRepository @Inject constructor(
         logSessionDao.update(existing.copy(startedAt = startedAt, endedAt = endedAt))
     }
 
+    /** 저장된 세션을 영구 삭제한다. 복구할 수 없다. */
+    suspend fun deleteSession(id: Int) {
+        logSessionDao.deleteById(id)
+    }
+
     suspend fun getLastSession(): LogSessionEntity? = logSessionDao.getLastSession()
 
     fun getDailyAggregatesFlow(): Flow<List<DailyAggregate>> = logSessionDao.getDailyAggregates()

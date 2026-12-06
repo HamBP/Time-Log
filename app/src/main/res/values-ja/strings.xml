@@ -15,6 +15,7 @@
     <string name="label_efficiency">効率</string>
     <string name="label_rest">休憩</string>
     <string name="session_log_title">セッション記録</string>
+    <string name="toast_session_too_short">%d秒以内の記録は保存されません</string>
     <string name="cd_expand">展開</string>
     <string name="cd_collapse">折りたたむ</string>
 
@@ -90,6 +91,8 @@
     <string name="time_range_limit">設定可能  %1$s 〜 %2$s</string>
     <string name="error_time_out_of_range">設定可能な範囲外です</string>
     <string name="btn_confirm">確認</string>
+    <string name="dialog_delete_session_title">セッション削除</string>
+    <string name="dialog_delete_session_message">削除したセッションは復元できません。</string>
 
     <!-- Navigation -->
     <string name="nav_timer">記録</string>
