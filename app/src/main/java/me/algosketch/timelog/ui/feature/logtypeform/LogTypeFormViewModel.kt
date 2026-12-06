@@ -21,6 +21,16 @@ class LogTypeFormViewModel @Inject constructor(
 
     private var editingId: Int? = null
 
+    init {
+        viewModelScope.launch {
+            repository.getCategoriesFlow().collect { categories ->
+                _uiState.update { state ->
+                    state.copy(categories = categories.map { CategoryOption(it.id, it.name) })
+                }
+            }
+        }
+    }
+
     /** typeId가 null이면 추가 모드, 값이 있으면 해당 타입을 불러와 수정 모드로 채운다. */
     fun load(typeId: Int?) {
         if (typeId == null) return
@@ -37,6 +47,7 @@ class LogTypeFormViewModel @Inject constructor(
                     selectedIconIndex = iconIndex,
                     selectedColorIndex = colorIndex,
                     includeEfficiency = entity.includeEfficiency,
+                    selectedCategoryId = entity.categoryId,
                     isEditMode = true,
                     isHidden = !entity.isActive,
                 )
@@ -60,6 +71,10 @@ class LogTypeFormViewModel @Inject constructor(
         _uiState.update { it.copy(includeEfficiency = includeEfficiency) }
     }
 
+    fun onCategorySelect(categoryId: Int) {
+        _uiState.update { it.copy(selectedCategoryId = categoryId) }
+    }
+
     fun onSave(onSaved: () -> Unit) {
         val state = _uiState.value
         if (state.name.isBlank()) return
@@ -68,9 +83,11 @@ class LogTypeFormViewModel @Inject constructor(
         viewModelScope.launch {
             val id = editingId
             if (id == null) {
-                repository.addLogType(state.name, colorHex, icon, state.includeEfficiency)
+                repository.addLogType(state.name, colorHex, icon, state.includeEfficiency, state.selectedCategoryId)
             } else {
-                repository.updateLogType(id, state.name, colorHex, icon, state.includeEfficiency)
+                repository.updateLogType(
+                    id, state.name, colorHex, icon, state.includeEfficiency, state.selectedCategoryId,
+                )
             }
             onSaved()
         }
@@ -106,7 +123,9 @@ class LogTypeFormViewModel @Inject constructor(
         val colorHex = colorOptions[state.selectedColorIndex].toHex()
         val icon = iconOptions[state.selectedIconIndex]
         viewModelScope.launch {
-            repository.updateLogType(id, state.name, colorHex, icon, state.includeEfficiency)
+            repository.updateLogType(
+                    id, state.name, colorHex, icon, state.includeEfficiency, state.selectedCategoryId,
+                )
             repository.restoreLogType(id)
             onDone()
         }
