@@ -42,11 +42,14 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
+import me.algosketch.timelog.ui.feature.categoryform.CategoryFormScreen
+import me.algosketch.timelog.ui.feature.categorylist.CategoryListScreen
 import me.algosketch.timelog.ui.feature.history.HistoryScreen
 import me.algosketch.timelog.ui.feature.historydetail.HistoryDetailScreen
 import me.algosketch.timelog.ui.feature.logtypeform.LogTypeFormScreen
+import me.algosketch.timelog.ui.feature.logtypelist.LogTypeListScreen
+import me.algosketch.timelog.ui.feature.manage.ManageScreen
 import me.algosketch.timelog.ui.feature.sessionedit.SessionEditScreen
-import me.algosketch.timelog.ui.feature.settings.SettingsScreen
 import me.algosketch.timelog.ui.feature.stopwatch.StopWatchScreen
 import me.algosketch.timelog.ui.theme.Background
 import me.algosketch.timelog.ui.theme.TextTertiary
@@ -54,7 +57,11 @@ import me.algosketch.timelog.ui.theme.WorkGreen
 
 @Serializable data object TimerDestination : NavKey
 @Serializable data object HistoryDestination : NavKey
-@Serializable data object SettingsDestination : NavKey
+@Serializable data object ManageDestination : NavKey
+@Serializable data object LogTypeListDestination : NavKey
+@Serializable data object CategoryListDestination : NavKey
+@Serializable data object CategoryAddDestination : NavKey
+@Serializable data class CategoryEditDestination(val categoryId: Int) : NavKey
 @Serializable data class HistoryDetailDestination(val date: String) : NavKey
 @Serializable data object LogTypeAddDestination : NavKey
 @Serializable data class LogTypeEditDestination(val typeId: Int) : NavKey
@@ -67,7 +74,8 @@ fun AppNavigation() {
 
     val activeTab = when (currentDest) {
         is HistoryDestination, is HistoryDetailDestination -> 1
-        is SettingsDestination, is LogTypeAddDestination, is LogTypeEditDestination -> 2
+        is ManageDestination, is LogTypeListDestination, is LogTypeAddDestination, is LogTypeEditDestination,
+        is CategoryListDestination, is CategoryAddDestination, is CategoryEditDestination -> 2
         else -> 0
     }
 
@@ -105,10 +113,36 @@ fun AppNavigation() {
                         onRecordClick = { date -> backStack.add(HistoryDetailDestination(date)) }
                     )
                 }
-                entry<SettingsDestination> {
-                    SettingsScreen(
+                entry<ManageDestination> {
+                    ManageScreen(
+                        onLogTypesClick = { backStack.add(LogTypeListDestination) },
+                        onCategoriesClick = { backStack.add(CategoryListDestination) },
+                    )
+                }
+                entry<LogTypeListDestination> {
+                    LogTypeListScreen(
+                        onBack = { backStack.removeLastOrNull() },
                         onAddClick = { backStack.add(LogTypeAddDestination) },
                         onEditClick = { id -> backStack.add(LogTypeEditDestination(id)) }
+                    )
+                }
+                entry<CategoryListDestination> {
+                    CategoryListScreen(
+                        onBack = { backStack.removeLastOrNull() },
+                        onAddClick = { backStack.add(CategoryAddDestination) },
+                        onEditClick = { id -> backStack.add(CategoryEditDestination(id)) }
+                    )
+                }
+                entry<CategoryAddDestination> {
+                    CategoryFormScreen(
+                        categoryId = null,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
+                }
+                entry<CategoryEditDestination> { key ->
+                    CategoryFormScreen(
+                        categoryId = key.categoryId,
+                        onBack = { backStack.removeLastOrNull() }
                     )
                 }
                 entry<HistoryDetailDestination> { key ->
@@ -142,7 +176,7 @@ fun AppNavigation() {
             activeTab = activeTab,
             onTimerClick = { switchTab(TimerDestination) },
             onHistoryClick = { switchTab(HistoryDestination) },
-            onSettingsClick = { switchTab(SettingsDestination) }
+            onManageClick = { switchTab(ManageDestination) }
         )
     }
 }
@@ -152,13 +186,13 @@ internal fun BottomNavBar(
     activeTab: Int,
     onTimerClick: () -> Unit,
     onHistoryClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onManageClick: () -> Unit
 ) {
     val topBorderColor = Color.White.copy(alpha = 0.08f)
     val tabs: List<Triple<ImageVector, String, () -> Unit>> = listOf(
         Triple(Icons.Default.Timer, stringResource(R.string.nav_timer), onTimerClick),
         Triple(Icons.Default.BarChart, stringResource(R.string.nav_history), onHistoryClick),
-        Triple(Icons.Default.Settings, stringResource(R.string.nav_settings), onSettingsClick)
+        Triple(Icons.Default.Settings, stringResource(R.string.nav_manage), onManageClick)
     )
 
     Row(

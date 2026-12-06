@@ -1,4 +1,4 @@
-package me.algosketch.timelog.ui.feature.settings
+package me.algosketch.timelog.ui.feature.logtypelist
 
 import androidx.compose.ui.graphics.Color
 
@@ -10,7 +10,7 @@ data class LogType(
     val id: Int = 0,
 )
 
-data class SettingsUiState(
+data class LogTypeListUiState(
     val logTypes: List<LogType> = emptyList(),
     val hiddenLogTypes: List<LogType> = emptyList(),
 )

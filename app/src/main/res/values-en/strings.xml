@@ -15,9 +15,14 @@
     <string name="label_efficiency">Efficiency</string>
     <string name="label_rest">Rest</string>
     <string name="session_log_title">Session Log</string>
+    <string name="cd_expand">Expand</string>
+    <string name="cd_collapse">Collapse</string>
 
-    <!-- Settings -->
-    <string name="settings_label">SETTINGS</string>
+    <!-- Manage / session types -->
+    <string name="manage_log_type_title">Sessions</string>
+    <string name="manage_log_type_desc">Add and edit the session types you record</string>
+    <string name="manage_category_title">Categories</string>
+    <string name="manage_category_desc">Add and edit categories that group session types</string>
     <string name="log_type_section_title">LOG TYPES</string>
     <string name="efficiency_included">Includes efficiency</string>
     <string name="efficiency_excluded">Excludes efficiency</string>
@@ -32,6 +37,7 @@
     <string name="field_name_hint">e.g. Studying</string>
     <string name="field_color">Color</string>
     <string name="field_icon">Icon</string>
+    <string name="field_category">Category</string>
     <string name="efficiency_check_title">Efficiency check</string>
     <string name="segment_include">Include</string>
     <string name="segment_exclude">Exclude</string>
@@ -46,6 +52,13 @@
     <string name="dialog_hide_type_title">Hide type</string>
     <string name="dialog_hide_type_message">This type has related records and cannot be deleted. It will be hidden instead.</string>
 
+    <!-- Category list / form -->
+    <string name="category_section_title">CATEGORIES</string>
+    <string name="btn_add_category">+  Add new category</string>
+    <string name="category_type_count">%d session types</string>
+    <string name="category_add_title">Add Category</string>
+    <string name="category_edit_title">Edit Category</string>
+    <string name="category_name_hint">e.g. Study</string>
     <!-- History -->
     <string name="history_title">%1$s Productivity</string>
     <string name="history_month_empty">No records this month</string>
@@ -78,7 +91,7 @@
     <!-- Navigation -->
     <string name="nav_timer">Record</string>
     <string name="nav_history">History</string>
-    <string name="nav_settings">Settings</string>
+    <string name="nav_manage">Manage</string>
 
     <!-- Duration formats -->
     <string name="duration_hours_only">%dh</string>

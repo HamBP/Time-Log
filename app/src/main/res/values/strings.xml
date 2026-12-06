@@ -15,9 +15,14 @@
     <string name="label_efficiency">효율</string>
     <string name="label_rest">휴식</string>
     <string name="session_log_title">세션 기록</string>
+    <string name="cd_expand">펼치기</string>
+    <string name="cd_collapse">접기</string>
 
-    <!-- Settings -->
-    <string name="settings_label">설정</string>
+    <!-- Manage / session types -->
+    <string name="manage_log_type_title">세션 관리</string>
+    <string name="manage_log_type_desc">기록할 세션 타입을 추가하고 수정합니다</string>
+    <string name="manage_category_title">카테고리 관리</string>
+    <string name="manage_category_desc">세션 타입을 묶는 카테고리를 추가하고 수정합니다</string>
     <string name="log_type_section_title">타임 로그 타입</string>
     <string name="efficiency_included">효율성 포함</string>
     <string name="efficiency_excluded">효율성 미포함</string>
@@ -32,6 +37,7 @@
     <string name="field_name_hint">예: 공부 중</string>
     <string name="field_color">색상</string>
     <string name="field_icon">아이콘</string>
+    <string name="field_category">카테고리</string>
     <string name="efficiency_check_title">효율성 체크</string>
     <string name="segment_include">포함</string>
     <string name="segment_exclude">미포함</string>
@@ -46,6 +52,13 @@
     <string name="dialog_hide_type_title">타입 숨김</string>
     <string name="dialog_hide_type_message">관련 기록이 존재하여 타입을 삭제할 수 없습니다. 대신 숨김 처리합니다.</string>
 
+    <!-- Category list / form -->
+    <string name="category_section_title">카테고리</string>
+    <string name="btn_add_category">+  새 카테고리 추가</string>
+    <string name="category_type_count">%d개 세션 타입</string>
+    <string name="category_add_title">카테고리 추가</string>
+    <string name="category_edit_title">카테고리 수정</string>
+    <string name="category_name_hint">예: 공부</string>
     <!-- History -->
     <string name="history_title">%1$s 생산성</string>
     <string name="history_month_empty">이 달의 기록이 없습니다</string>
@@ -78,7 +91,7 @@
     <!-- Navigation -->
     <string name="nav_timer">기록</string>
     <string name="nav_history">히스토리</string>
-    <string name="nav_settings">설정</string>
+    <string name="nav_manage">관리</string>
 
     <!-- Duration formats -->
     <string name="duration_hours_only">%d시간</string>

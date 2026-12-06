@@ -1,4 +1,4 @@
-package me.algosketch.timelog.ui.feature.settings
+package me.algosketch.timelog.ui.feature.logtypelist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,11 +13,11 @@ import me.algosketch.timelog.ui.theme.toComposeColor
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
+class LogTypeListViewModel @Inject constructor(
     private val repository: LogRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState())
+    private val _uiState = MutableStateFlow(LogTypeListUiState())
     val uiState = _uiState.asStateFlow()
 
     init {
