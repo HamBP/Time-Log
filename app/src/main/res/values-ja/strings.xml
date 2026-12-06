@@ -59,6 +59,10 @@
     <string name="category_add_title">カテゴリ追加</string>
     <string name="category_edit_title">カテゴリ編集</string>
     <string name="category_name_hint">例: 勉強</string>
+    <string name="cd_reorder">並べ替え</string>
+    <string name="category_delete_disabled_hint">セッションタイプがあるカテゴリや最後のカテゴリは削除できません</string>
+    <string name="dialog_delete_category_title">カテゴリ削除</string>
+    <string name="dialog_delete_category_message">カテゴリを削除します</string>
     <!-- History -->
     <string name="history_title">%1$sの生産性</string>
     <string name="history_month_empty">この月の記録はありません</string>
