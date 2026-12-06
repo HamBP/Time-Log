@@ -26,7 +26,8 @@ class CategoryFormViewModel @Inject constructor(
         editingId = categoryId
         viewModelScope.launch {
             val entity = repository.getCategory(categoryId) ?: return@launch
-            _uiState.update { it.copy(name = entity.name, isEditMode = true) }
+            val canDelete = repository.canDeleteCategory(categoryId)
+            _uiState.update { it.copy(name = entity.name, isEditMode = true, canDelete = canDelete) }
         }
     }
 
@@ -41,6 +42,28 @@ class CategoryFormViewModel @Inject constructor(
             val id = editingId
             if (id == null) repository.addCategory(name) else repository.updateCategory(id, name)
             onSaved()
+        }
+    }
+
+    fun onDeleteClick() {
+        if (!_uiState.value.canDelete) return
+        _uiState.update { it.copy(showDeleteDialog = true) }
+    }
+
+    fun onDeleteDismiss() {
+        _uiState.update { it.copy(showDeleteDialog = false) }
+    }
+
+    /** 확인 시점에 다시 판단해, 그 사이 타입이 옮겨왔으면 삭제하지 않고 버튼을 비활성화한다. */
+    fun onDeleteConfirm(onDone: () -> Unit) {
+        val id = editingId ?: return
+        _uiState.update { it.copy(showDeleteDialog = false) }
+        viewModelScope.launch {
+            if (repository.deleteCategoryIfEmpty(id)) {
+                onDone()
+            } else {
+                _uiState.update { it.copy(canDelete = false) }
+            }
         }
     }
 }
