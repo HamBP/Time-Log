@@ -35,7 +35,7 @@ data class LogTypeFormUiState(
     val selectedColorIndex: Int = 2,
     val includeEfficiency: Boolean = true,
     val categories: List<CategoryOption> = emptyList(),
-    // 새 타입은 "기본" 카테고리로 시작한다.
+    // 새 타입은 "기본" 카테고리로 시작한다. 없으면 ViewModel이 첫 번째 카테고리로 바꾼다.
     val selectedCategoryId: Int = LogCategoryEntity.DEFAULT_ID,
     val isEditMode: Boolean = false,
     // 숨김 처리된 타입을 수정 중이면 저장·삭제 대신 복구 버튼을 보여준다.

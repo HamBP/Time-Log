@@ -108,7 +108,34 @@ class LogRepository @Inject constructor(
     suspend fun getCategory(id: Int): LogCategoryEntity? = logCategoryDao.getById(id)
 
     suspend fun addCategory(name: String) {
-        logCategoryDao.insert(LogCategoryEntity(id = 0, name = name))
+        // 새 카테고리는 맨 뒤에 둔다.
+        val sortOrder = logCategoryDao.getMaxSortOrder() + 1
+        logCategoryDao.insert(LogCategoryEntity(id = 0, name = name, sortOrder = sortOrder))
+    }
+
+    /**
+     * 속한 타입이 없고 마지막 남은 카테고리가 아닐 때만 삭제할 수 있다.
+     * 마지막 카테고리를 지우면 새 타입이 속할 곳이 없어지므로 막는다.
+     */
+    suspend fun canDeleteCategory(categoryId: Int): Boolean =
+        logTypeDao.countByCategory(categoryId) == 0 && logCategoryDao.count() > 1
+
+    /**
+     * 삭제 가능할 때만 카테고리를 삭제한다. 화면을 연 뒤 타입이 옮겨왔을 수 있으므로 실행 시점에 다시 확인한다.
+     * @return 삭제했으면 true
+     */
+    suspend fun deleteCategoryIfEmpty(categoryId: Int): Boolean {
+        if (!canDeleteCategory(categoryId)) return false
+        logCategoryDao.deleteById(categoryId)
+        return true
+    }
+
+    /** 전달한 id 순서대로 카테고리 순서를 저장한다. */
+    suspend fun reorderCategories(orderedIds: List<Int>) {
+        val categories = orderedIds.mapIndexedNotNull { index, id ->
+            logCategoryDao.getById(id)?.copy(sortOrder = index)
+        }
+        logCategoryDao.updateAll(categories)
     }
 
     suspend fun updateCategory(id: Int, name: String) {

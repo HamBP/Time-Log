@@ -25,6 +25,14 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/** v5 → v6: 카테고리 순서 컬럼을 추가한다. 기존 카테고리는 만든 순서(id)를 그대로 순서로 쓴다. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `log_categories` ADD COLUMN `sortOrder` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE `log_categories` SET `sortOrder` = `id`")
+    }
+}
+
 internal fun insertDefaultCategory(db: SupportSQLiteDatabase) {
     db.execSQL(
         "INSERT INTO log_categories (id, name) VALUES (?, ?)",

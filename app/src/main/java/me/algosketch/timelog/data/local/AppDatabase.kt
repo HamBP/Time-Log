@@ -12,7 +12,7 @@ import me.algosketch.timelog.data.local.entity.LogSessionEntity
 
 @Database(
     entities = [LogTypeEntity::class, LogSessionEntity::class, LogCategoryEntity::class],
-    version = 5,
+    version = 6,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

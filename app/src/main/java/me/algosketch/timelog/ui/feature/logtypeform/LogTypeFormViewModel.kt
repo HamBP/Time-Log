@@ -25,7 +25,14 @@ class LogTypeFormViewModel @Inject constructor(
         viewModelScope.launch {
             repository.getCategoriesFlow().collect { categories ->
                 _uiState.update { state ->
-                    state.copy(categories = categories.map { CategoryOption(it.id, it.name) })
+                    // 기본 카테고리는 삭제됐을 수 있으므로, 선택값이 목록에 없으면 첫 번째 카테고리를 고른다.
+                    val selected = state.selectedCategoryId.takeIf { id -> categories.any { it.id == id } }
+                        ?: categories.firstOrNull()?.id
+                        ?: state.selectedCategoryId
+                    state.copy(
+                        categories = categories.map { CategoryOption(it.id, it.name) },
+                        selectedCategoryId = selected,
+                    )
                 }
             }
         }
