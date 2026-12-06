@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FreeBreakfast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -40,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +91,7 @@ fun StopWatchScreen(
         uiState = uiState,
         onTypeClick = startType,
         onStopClick = viewModel::onStopClick,
+        onCategoryToggle = viewModel::onCategoryToggle,
         onSessionClick = onSessionClick,
     )
 }
@@ -96,6 +101,7 @@ private fun StopWatchContent(
     uiState: StopWatchUiState,
     onTypeClick: (Int) -> Unit,
     onStopClick: () -> Unit,
+    onCategoryToggle: (Int) -> Unit,
     onSessionClick: (Int) -> Unit,
 ) {
     LazyColumn(
@@ -128,9 +134,10 @@ private fun StopWatchContent(
             }
         }
         item {
-            ActionButtonList(
-                logTypes = uiState.logTypes,
+            CategoryAccordionList(
+                groups = uiState.categoryGroups,
                 onTypeClick = onTypeClick,
+                onCategoryToggle = onCategoryToggle,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)
             )
         }
@@ -278,6 +285,85 @@ private fun TimerControlButton(
             fontWeight = FontWeight.Medium,
             color = color,
             lineHeight = 21.sp
+        )
+    }
+}
+
+/** 로그 타입 버튼을 카테고리별 아코디언으로 묶어 보여준다. */
+@Composable
+private fun CategoryAccordionList(
+    groups: List<CategoryGroup>,
+    onTypeClick: (Int) -> Unit,
+    onCategoryToggle: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        groups.forEach { group ->
+            CategoryHeader(group = group, onClick = { onCategoryToggle(group.id) })
+            AnimatedVisibility(visible = group.isExpanded) {
+                ActionButtonList(
+                    logTypes = group.logTypes,
+                    onTypeClick = onTypeClick,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryHeader(
+    group: CategoryGroup,
+    onClick: () -> Unit,
+) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (group.isExpanded) 0f else -90f,
+        label = "categoryChevron",
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.ExpandMore,
+            contentDescription = stringResource(
+                if (group.isExpanded) R.string.cd_collapse else R.string.cd_expand
+            ),
+            modifier = Modifier
+                .size(18.dp)
+                .rotate(chevronRotation),
+            tint = TextTertiary
+        )
+        Text(
+            text = group.name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = TextSecondary,
+            lineHeight = 19.5.sp,
+            modifier = Modifier.weight(1f)
+        )
+        // 기록 중인 타입이 이 카테고리에 있으면 접혀 있어도 알 수 있도록 색 점을 표시한다.
+        group.activeType?.let { active ->
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(active.color)
+            )
+        }
+        Text(
+            text = group.logTypes.size.toString(),
+            fontSize = 12.sp,
+            color = TextTertiary,
+            lineHeight = 18.sp
         )
     }
 }
@@ -548,12 +634,13 @@ private fun SessionItem(session: SessionEntry, onClick: () -> Unit) {
 private fun PreviewInactive() {
     StopWatchContent(
         uiState = StopWatchUiState(
+            categories = listOf(CategoryUiItem(1, "기본")),
             logTypes = listOf(
-                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:00", false, true),
-                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false),
+                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:00", false, true, 1),
+                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false, 1),
             )
         ),
-        onTypeClick = {}, onStopClick = {}, onSessionClick = {}
+        onTypeClick = {}, onStopClick = {}, onCategoryToggle = {}, onSessionClick = {}
     )
 }
 
@@ -562,13 +649,14 @@ private fun PreviewInactive() {
 private fun PreviewStoppedResume() {
     StopWatchContent(
         uiState = StopWatchUiState(
+            categories = listOf(CategoryUiItem(1, "기본")),
             lastTypeId = 1,
             logTypes = listOf(
-                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:42", false, true),
-                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false),
+                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:42", false, true, 1),
+                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false, 1),
             )
         ),
-        onTypeClick = {}, onStopClick = {}, onSessionClick = {}
+        onTypeClick = {}, onStopClick = {}, onCategoryToggle = {}, onSessionClick = {}
     )
 }
 
@@ -577,13 +665,14 @@ private fun PreviewStoppedResume() {
 private fun PreviewActiveWork() {
     StopWatchContent(
         uiState = StopWatchUiState(
+            categories = listOf(CategoryUiItem(1, "기본")),
             activeTypeId = 1,
             logTypes = listOf(
-                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:02", true, true),
-                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false),
+                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:02", true, true, 1),
+                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:00", false, false, 1),
             )
         ),
-        onTypeClick = {}, onStopClick = {}, onSessionClick = {}
+        onTypeClick = {}, onStopClick = {}, onCategoryToggle = {}, onSessionClick = {}
     )
 }
 
@@ -592,9 +681,10 @@ private fun PreviewActiveWork() {
 private fun PreviewLogged() {
     StopWatchContent(
         uiState = StopWatchUiState(
+            categories = listOf(CategoryUiItem(1, "기본")),
             logTypes = listOf(
-                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:03", false, true),
-                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:03", false, false),
+                LogTypeUiItem(1, "일하는 중", "▶", Color(0xFF4ADE80), "00:03", false, true, 1),
+                LogTypeUiItem(2, "쉬는 중", "☕", Color(0xFFFB923C), "00:03", false, false, 1),
             ),
             todaySummary = TodaySummary("00:03", "48%", "00:03", 0.48f),
             sessions = listOf(
@@ -605,6 +695,6 @@ private fun PreviewLogged() {
                 SessionEntry(1, "일하는 중", Color(0xFF4ADE80), "오전 03:23 - 오전 03:24", "00:02"),
             )
         ),
-        onTypeClick = {}, onStopClick = {}, onSessionClick = {}
+        onTypeClick = {}, onStopClick = {}, onCategoryToggle = {}, onSessionClick = {}
     )
 }
