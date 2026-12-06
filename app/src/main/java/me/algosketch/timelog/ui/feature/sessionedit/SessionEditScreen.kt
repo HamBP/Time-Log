@@ -20,7 +20,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +73,9 @@ fun SessionEditScreen(
         onStartTimeChange = viewModel::onStartTimeChange,
         onEndTimeChange = viewModel::onEndTimeChange,
         onConfirm = { viewModel.onConfirm(onBack) },
+        onDeleteClick = viewModel::onDeleteClick,
+        onDeleteDismiss = viewModel::onDeleteDismiss,
+        onDeleteConfirm = { viewModel.onDeleteConfirm(onBack) },
     )
 }
 
@@ -81,6 +86,9 @@ private fun SessionEditContent(
     onStartTimeChange: (LocalTime) -> Unit,
     onEndTimeChange: (LocalTime) -> Unit,
     onConfirm: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onDeleteDismiss: () -> Unit,
+    onDeleteConfirm: () -> Unit,
 ) {
     // 효율 미포함 타입은 고유 색상 대신 중립색으로 표시한다.
     val accentColor = if (uiState.includeEfficiency && uiState.colorHex.isNotEmpty()) {
@@ -142,10 +150,75 @@ private fun SessionEditContent(
             }
         }
 
-        ConfirmButton(
-            enabled = uiState.canSave,
-            onClick = onConfirm,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
+        // 타입 수정 화면과 같이 삭제 버튼은 글자 크기만큼, 나머지는 확인 버튼이 차지한다.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DeleteButton(enabled = uiState.isLoaded, onClick = onDeleteClick)
+            ConfirmButton(
+                enabled = uiState.canSave,
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
+    if (uiState.showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = onDeleteDismiss,
+            containerColor = Surface,
+            titleContentColor = TextPrimary,
+            textContentColor = TextSecondary,
+            title = {
+                Text(
+                    text = stringResource(R.string.dialog_delete_session_title),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.dialog_delete_session_message),
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onDeleteConfirm) {
+                    Text(text = stringResource(R.string.btn_delete), fontSize = 14.sp, color = ErrorRed)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDeleteDismiss) {
+                    Text(text = stringResource(R.string.btn_cancel), fontSize = 14.sp, color = TextSecondary)
+                }
+            },
+        )
+    }
+}
+
+/** 글자 크기만큼만 차지하는 삭제 버튼. 타입 수정 화면과 같은 모양이다. */
+@Composable
+private fun DeleteButton(enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ErrorRed.copy(alpha = 0.08f))
+            .border(1.dp, ErrorRed.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(15.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = stringResource(R.string.btn_delete),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = ErrorRed,
+            lineHeight = 22.5.sp,
         )
     }
 }
@@ -317,5 +390,6 @@ private fun PreviewSessionEdit() {
             maxEndTime = LocalTime.of(10, 30, 0),
         ),
         onBack = {}, onStartTimeChange = {}, onEndTimeChange = {}, onConfirm = {},
+        onDeleteClick = {}, onDeleteDismiss = {}, onDeleteConfirm = {},
     )
 }

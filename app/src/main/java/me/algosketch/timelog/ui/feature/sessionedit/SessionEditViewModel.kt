@@ -75,6 +75,24 @@ class SessionEditViewModel @Inject constructor(
         }
     }
 
+    fun onDeleteClick() {
+        if (!_uiState.value.isLoaded) return
+        _uiState.update { it.copy(showDeleteDialog = true) }
+    }
+
+    fun onDeleteDismiss() {
+        _uiState.update { it.copy(showDeleteDialog = false) }
+    }
+
+    fun onDeleteConfirm(onDone: () -> Unit) {
+        val id = sessionId ?: return
+        _uiState.update { it.copy(showDeleteDialog = false) }
+        viewModelScope.launch {
+            repository.deleteSession(id)
+            onDone()
+        }
+    }
+
     /**
      * 시작 시간 하한과 종료 시간 상한을 구한다. 세션은 자정 기준으로 나뉘어 저장되므로 같은 날 안으로 제한한다.
      * 기존 값이 이미 범위를 벗어나 있으면(시계 변경 등) 기존 값까지는 허용해 사용자가 갇히지 않게 한다.
